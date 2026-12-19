@@ -1,5 +1,5 @@
 use rmcp::{
-    model::ClientInfo, transport::child_process::TokioChildProcess, ClientHandler, ServiceExt,
+    model::ClientConfig, transport::child_process::TokioChildProcess, ClientHandler, ServiceExt,
 };
 use std::time::Duration;
 use tokio::process::Command;
@@ -8,8 +8,8 @@ use tokio::process::Command;
 struct DummyClientHandler {}
 
 impl ClientHandler for DummyClientHandler {
-    fn get_info(&self) -> ClientInfo {
-        ClientInfo::default()
+    fn get_info(&self) -> ClientConfig {
+        ClientConfig::default()
     }
 }
 
@@ -61,12 +61,8 @@ async fn test_full_mcp_client() {
     }
 
     // Verify tools/call (integration! End-to-end to Hevy API mock)
-    let call_params = rmcp::model::CallToolRequestParams {
-        name: std::borrow::Cow::Borrowed("get-workout-count"),
-        arguments: Some(serde_json::Map::new()),
-        meta: None,
-        task: None,
-    };
+    let call_params = rmcp::model::CallToolRequestParams::new("get-workout-count")
+        .with_arguments(serde_json::Map::new());
     match tokio::time::timeout(Duration::from_secs(5), client.call_tool(call_params)).await {
         Ok(Ok(res)) => {
             assert_eq!(res.content.len(), 1);

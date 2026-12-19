@@ -382,21 +382,16 @@ use rmcp::handler::server::ServerHandler;
 
 #[tool_handler(router = self.tool_router)]
 impl ServerHandler for HevyTools {
-    fn get_info(&self) -> rmcp::model::ServerInfo {
-        rmcp::model::ServerInfo {
-            server_info: rmcp::model::Implementation {
-                name: "hevy-mcp".to_string(),
-                version: env!("CARGO_PKG_VERSION").to_string(),
-                title: None,
-                description: None,
-                icons: None,
-                website_url: None,
-            },
-            capabilities: rmcp::model::ServerCapabilities::builder()
+    fn get_info(&self) -> rmcp::model::ServerConfig {
+        rmcp::model::ServerConfig::new(
+            rmcp::model::ServerCapabilities::builder()
                 .enable_tools()
                 .build(),
-            ..Default::default()
-        }
+        )
+        .with_server_info(rmcp::model::Implementation::new(
+            "hevy-mcp",
+            env!("CARGO_PKG_VERSION"),
+        ))
     }
 }
 
@@ -988,11 +983,7 @@ mod tests {
         let tools = make_tools();
         let list = tools.tool_router.list_all();
         assert_eq!(list.len(), 29, "Expected 29 tools, got {}", list.len());
-        let resp = rmcp::model::ListToolsResult {
-            tools: list,
-            meta: None,
-            next_cursor: None,
-        };
+        let resp = rmcp::model::ListToolsResult::with_all_items(list);
         let js = serde_json::to_string(&resp).unwrap();
         println!("Payload size: {}", js.len());
         assert!(!js.is_empty());

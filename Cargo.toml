@@ -10,7 +10,7 @@ categories = ["network-programming", "api-bindings"]
 
 [dependencies]
 # MCP Protocol Layer
-rmcp = { version = "0.16.0", features = [
+rmcp = { version = "3.16.0", features = [
     "server",
     "client",
     "schemars",
@@ -47,7 +47,7 @@ chrono = { version = "0.4", default-features = false, features = ["clock"] }
 
 # .env file loading
 dotenvy = "0.15"
-tower-http = { version = "0.6.8", features = ["cors"] }
+tower-http = { version = "0.7.1", features = ["cors"] }
 
 [dev-dependencies]
 wiremock = "0.6.5"

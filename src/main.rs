@@ -68,11 +68,9 @@ async fn main() -> Result<()> {
             };
             use tower_http::cors::CorsLayer;
 
-            let config = StreamableHttpServerConfig {
-                sse_keep_alive: None,
-                sse_retry: None, // Disable priming events (data: \n) that crash strict clients
-                ..Default::default()
-            };
+            let config = StreamableHttpServerConfig::default()
+                .with_sse_keep_alive(None)
+                .with_sse_retry(None); // Disable priming events (data: \n) that crash strict clients
             let session_manager = Arc::new(LocalSessionManager::default());
             let service =
                 StreamableHttpService::new(move || Ok(tools.clone()), session_manager, config);
